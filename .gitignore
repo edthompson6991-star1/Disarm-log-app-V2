@@ -1,0 +1,15 @@
+# Python bytecode/cache
+__pycache__/
+*.py[cod]
+
+# Local virtual environments
+.venv/
+.venv-1/
+.venv-app/
+
+# Runtime-generated session secrets/state
+data/session_secret.key
+data/sessions.json
+
+# Keep scan reports intentionally (do not ignore)
+# scan-*.json
