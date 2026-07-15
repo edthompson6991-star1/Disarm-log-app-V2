@@ -1,0 +1,26 @@
+[
+  {
+    "username": "admin",
+    "role": "administrator",
+    "passwordSalt": "29ff410fb96cb37b760eb70ae82267df",
+    "passwordHash": "d6322c062cbffad7cede9753c2c6e57c973d248682216498e75d7f4778c1e929",
+    "passwordIterations": 200000,
+    "passwordScheme": "pbkdf2_sha256"
+  },
+  {
+    "username": "Scott.Thompson",
+    "role": "user",
+    "passwordSalt": "e355e5503e08d29b02f64752d843971d",
+    "passwordHash": "ba06a7c9462b47dd95fddb0d3f095012dbfe7b19e07b700755257b060e2ff43f",
+    "passwordIterations": 200000,
+    "passwordScheme": "pbkdf2_sha256"
+  },
+  {
+    "username": "Dragon",
+    "role": "superuser",
+    "passwordSalt": "a37f5bd43bab40e5b4c57e6dc6436e18",
+    "passwordHash": "c80f66c29fc6bc0c5171078a3023f12818e08d54ae74bfe348aec4368a8f753a",
+    "passwordIterations": 200000,
+    "passwordScheme": "pbkdf2_sha256"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "restartDelaySeconds": 2,
+  "shutdownGraceSeconds": 5,
+  "services": [
+    {
+      "name": "app-server",
+      "command": ["python", "server.py"]
+    },
+    {
+      "name": "reverse-proxy",
+      "command": ["python", "reverse_proxy.py"]
+    }
+  ]
+}

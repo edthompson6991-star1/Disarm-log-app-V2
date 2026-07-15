@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Camera Disarm Log</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section id="authScreen" class="auth-screen">
+      <div class="auth-card">
+        <h1>Secure Access Required</h1>
+        <p class="subtitle">Sign in to use the camera disarm incident report system.</p>
+
+        <form id="loginForm" class="auth-form">
+          <div class="field-group">
+            <label for="loginUsername">Username</label>
+            <input id="loginUsername" name="loginUsername" type="text" required />
+          </div>
+          <div class="field-group">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" name="loginPassword" type="password" required />
+          </div>
+          <button type="submit" class="primary-btn">Sign In</button>
+        </form>
+
+        <form id="adminSetupForm" class="auth-form hidden">
+          <div class="field-group">
+            <label for="adminUsername">Super User Username</label>
+            <input id="adminUsername" name="adminUsername" type="text" required />
+          </div>
+          <div class="field-group">
+            <label for="adminPassword">Super User Password</label>
+            <input id="adminPassword" name="adminPassword" type="password" required />
+          </div>
+          <div class="field-group">
+            <label for="adminConfirmPassword">Confirm Password</label>
+            <input id="adminConfirmPassword" name="adminConfirmPassword" type="password" required />
+          </div>
+          <button type="submit" class="primary-btn">Create Super User Account</button>
+        </form>
+
+        <div id="authMessage" class="auth-message" aria-live="polite"></div>
+        <div class="auth-footer">All rights registered and reserved under copyright &copy; Quantum Veteran Apps 2026</div>
+      </div>
+    </section>
+
+    <div id="appContent" class="app-content hidden">
+      <div class="app-header">
+        <strong>© Quantum Camera Monitoring System Software by Quantum Veteran Apps - All Rights Reserved 2026</strong>
+      </div>
+      <div class="session-bar">
+        <div class="session-header-row">
+          <div class="session-user-group">
+            <strong id="currentUserLabel">Signed in</strong>
+            <div id="currentTimeLabel" class="session-clock">--</div>
+          </div>
+          <button type="button" id="logoutBtn" class="secondary-btn">Log Out</button>
+        </div>
+        <div class="session-actions">
+          <div id="shiftTrackerPanel" class="shift-tracker-panel hidden">
+            <div class="shift-tracker-header">
+              <strong>Shift Tracker</strong>
+              <div id="shiftTrackerStatus" class="shift-tracker-status">No shift started</div>
+            </div>
+            <div class="shift-tracker-actions">
+              <button type="button" id="startShiftBtn" class="primary-btn small-btn">Start Shift</button>
+              <button type="button" id="endShiftBtn" class="secondary-btn small-btn">End Shift</button>
+              <button type="button" id="startBreakBtn" class="secondary-btn small-btn">Start Break</button>
+              <button type="button" id="endBreakBtn" class="secondary-btn small-btn">End Break</button>
+              <button type="button" id="resetWeekBtn" class="secondary-btn small-btn">Reset Week</button>
+            </div>
+            <div id="shiftTrackerSummary" class="shift-tracker-summary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Layout Container -->
+      <div class="admin-layout-container hidden" id="adminLayoutContainer">
+        <!-- Super User Tools Section -->
+        <section id="adminPanel" class="panel admin-panel admin-section-left">
+          <h2>Super User Tools</h2>
+          <p>Manage user accounts and passwords for the incident report system.</p>
+
+          <!-- User Management Section -->
+          <div style="margin-bottom: 28px;">
+            <h3 style="margin-bottom: 16px; color: #14213d;">User Accounts</h3>
+            <div class="table-wrapper">
+              <table class="management-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                  </tr>
+                </thead>
+                <tbody id="userTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Create User and Change Password Side by Side -->
+          <div class="management-grid">
+            <div class="management-column">
+              <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 0.95rem; color: #475569; font-weight: 600;">Create User</h4>
+              <form id="createUserForm" class="auth-form">
+                <div class="field-group">
+                  <label for="newUserUsername">New Username</label>
+                  <input id="newUserUsername" name="newUserUsername" type="text" required />
+                </div>
+                <div class="field-group">
+                  <label for="newUserPassword">New Password</label>
+                  <input id="newUserPassword" name="newUserPassword" type="password" required />
+                </div>
+                <div class="field-group">
+                  <label for="newUserConfirmPassword">Confirm Password</label>
+                  <input id="newUserConfirmPassword" name="newUserConfirmPassword" type="password" required />
+                </div>
+                <button type="submit" class="primary-btn">Create User Account</button>
+              </form>
+            </div>
+
+            <div class="management-column">
+              <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 0.95rem; color: #475569; font-weight: 600;">Change Password</h4>
+              <form id="changePasswordForm" class="auth-form">
+                <div class="field-group">
+                  <label for="passwordTargetSelect">Account</label>
+                  <select id="passwordTargetSelect" name="passwordTargetSelect" required></select>
+                </div>
+                <div class="field-group">
+                  <label for="changePasswordNew">New Password</label>
+                  <input id="changePasswordNew" name="changePasswordNew" type="password" required />
+                </div>
+                <div class="field-group">
+                  <label for="changePasswordConfirm">Confirm Password</label>
+                  <input id="changePasswordConfirm" name="changePasswordConfirm" type="password" required />
+                </div>
+                <button type="submit" class="primary-btn">Change Password</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Role Management Section -->
+        <section id="roleManagementPanel" class="panel admin-panel admin-section-right">
+          <h2>Role Management</h2>
+          <p class="management-help">Assign and manage user roles within the system.</p>
+          <form id="changeRoleForm" class="auth-form">
+            <!-- Employee Hire Date -->
+            <div class="field-group">
+              <label for="employeeHireDate">Employee Day of Hire</label>
+              <input id="employeeHireDate" name="employeeHireDate" type="date" />
+            </div>
+
+            <!-- Account Selection -->
+            <div class="field-group">
+              <label for="roleTargetSelect">Select Account</label>
+              <select id="roleTargetSelect" name="roleTargetSelect" required></select>
+            </div>
+
+            <!-- Role Assignment -->
+            <div class="field-group">
+              <label for="roleSelect">Assign Role</label>
+              <select id="roleSelect" name="roleSelect" required>
+                <option value="">-- Select Role --</option>
+                <option value="user">User</option>
+                <option value="administrator">Administrator</option>
+                <option value="superuser">Super User</option>
+              </select>
+            </div>
+
+            <!-- Approved By -->
+            <div class="field-group">
+              <label for="roleApprovedBy">Approved By</label>
+              <input id="roleApprovedBy" name="roleApprovedBy" type="text" placeholder="Enter approver name" />
+            </div>
+
+            <!-- HR Setup Date -->
+            <div class="field-group">
+              <label for="hrSetupDate">Day HR set up user</label>
+              <input id="hrSetupDate" name="hrSetupDate" type="date" />
+            </div>
+
+            <!-- Original Company Role -->
+            <div class="field-group">
+              <label for="originalCompanyRole">Original Company Role</label>
+              <input id="originalCompanyRole" name="originalCompanyRole" type="text" placeholder="Enter original role" />
+            </div>
+
+            <!-- Date Advanced from Original Role -->
+            <div class="field-group">
+              <label for="dateAdvancedFromRole">Date advanced from Original Role</label>
+              <input id="dateAdvancedFromRole" name="dateAdvancedFromRole" type="date" />
+            </div>
+
+            <!-- Sean/Soffat Approval -->
+            <div class="field-group">
+              <label for="seanApprovalStatus">Sean, or Sean/Soffat approved and Hired</label>
+              <select id="seanApprovalStatus" name="seanApprovalStatus">
+                <option value="">-- Select --</option>
+                <option value="sean">Sean</option>
+                <option value="sean-soffat">Sean/Soffat</option>
+              </select>
+            </div>
+
+            <!-- Approval Date -->
+            <div class="field-group">
+              <label for="approvalDate">Date of Approval</label>
+              <input id="approvalDate" name="approvalDate" type="date" />
+            </div>
+
+            <button type="submit" class="primary-btn">Update Role</button>
+          </form>
+        </section>
+      </div>
+
+      <section id="adminIncidentPanel" class="panel admin-panel hidden">
+        <h2>Incident Log Management</h2>
+        <p class="management-help">Save individual incident logs to create separate folders, then edit or delete. Unsaved incidents cannot be deleted.</p>
+        <div class="table-wrapper">
+          <table class="management-table">
+            <thead>
+              <tr>
+                <th>Unit #</th>
+                <th>Reason</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminEntriesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="fileBrowserPanel" class="panel admin-panel hidden">
+        <div class="file-browser-header">
+          <h2>Saved Incident Reports</h2>
+          <p class="management-help">Browse and manage saved incident report folders from documents/incident</p>
+          <button type="button" id="refreshIncidentsBtn" class="secondary-btn">Refresh</button>
+        </div>
+        <div id="fileBrowserContent" class="file-browser-content">
+          <div id="incidentsList" class="incidents-list"></div>
+        </div>
+      </section>
+
+      <section id="userIncidentPanel" class="panel hidden">
+        <div class="file-browser-header">
+          <h2>Saved Incident Reports</h2>
+          <button type="button" id="refreshUserIncidentsBtn" class="secondary-btn">Refresh</button>
+        </div>
+        <div id="userFileBrowserContent" class="file-browser-content">
+          <div id="userIncidentsList" class="incidents-list"></div>
+        </div>
+      </section>
+
+      <main class="app-shell">
+        <section class="panel form-panel">
+        <div class="report-header">
+          <div class="report-badge">Incident Report</div>
+          <h1>Camera Monitoring Escalation Disarm Record</h1>
+          <p class="subtitle">
+            Document disarm events in a formal incident report format for tracking,
+            review, and historical reference.
+          </p>
+        </div>
+
+        <div class="formal-summary">
+          <div>
+            <span class="summary-label">Report Type</span>
+            <strong>Camera Disarm</strong>
+          </div>
+          <div>
+            <span class="summary-label">Status</span>
+            <strong>Active Log</strong>
+          </div>
+          <div>
+            <span class="summary-label">Reference</span>
+            <strong>Monitoring Escalation</strong>
+          </div>
+        </div>
+
+        <form id="disarmForm" class="disarm-form">
+          <div class="field-group">
+            <label for="unitNumber">Unit #</label>
+            <input id="unitNumber" name="unitNumber" type="text" required placeholder="Enter unit number" />
+          </div>
+
+          <div class="field-group">
+            <label for="reason">Reason for Alarm</label>
+            <select id="reason" name="reason" required></select>
+          </div>
+
+          <div class="field-group add-reason-row">
+            <label for="newReason">Add a New Reason</label>
+            <div class="inline-actions">
+              <input id="newReason" name="newReason" type="text" placeholder="Add a reason" />
+              <button type="button" id="addReasonBtn" class="secondary-btn">Add</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="disarmedBy">Operators Name</label>
+            <input id="disarmedBy" name="disarmedBy" type="text" placeholder="Enter name" />
+          </div>
+
+          <div class="field-group">
+            <label for="disarmDate">Date</label>
+            <input id="disarmDate" name="disarmDate" type="date" required />
+          </div>
+
+          <div class="field-group report-title-block">
+            <h2 class="report-section-title">Incident Report</h2>
+          </div>
+
+          <div class="field-group">
+            <label for="attachmentInput">Attach Pictures</label>
+            <input id="attachmentInput" name="attachmentInput" type="file" multiple />
+            <div id="attachmentList" class="attachment-list"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="suspectCount">Suspects</label>
+            <select id="suspectCount" name="suspectCount">
+              <option value="0">No suspects</option>
+              <option value="1">1 suspect</option>
+              <option value="2">2 suspects</option>
+              <option value="3">3 suspects</option>
+            </select>
+          </div>
+
+          <div id="suspectDetails" class="suspect-details">
+            <div class="suspect-block" data-suspect-index="1">
+              <h3>Suspect 1</h3>
+              <div class="field-group">
+                <label for="suspect1Date">Date</label>
+                <input id="suspect1Date" name="suspect1Date" type="date" />
+              </div>
+              <div class="field-group">
+                <label for="suspect1Reporter">Name of Reporting Person</label>
+                <input id="suspect1Reporter" name="suspect1Reporter" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect1Gender">Gender</label>
+                <select id="suspect1Gender" name="suspect1Gender">
+                  <option value="">-- Select --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="suspect1Height">Height</label>
+                <input id="suspect1Height" name="suspect1Height" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect1Weight">Weight</label>
+                <input id="suspect1Weight" name="suspect1Weight" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect1Complexion">Complexion</label>
+                <input id="suspect1Complexion" name="suspect1Complexion" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect1Clothes">Clothes Description</label>
+                <textarea id="suspect1Clothes" name="suspect1Clothes" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="suspect-block" data-suspect-index="2">
+              <h3>Suspect 2</h3>
+              <div class="field-group">
+                <label for="suspect2Date">Date</label>
+                <input id="suspect2Date" name="suspect2Date" type="date" />
+              </div>
+              <div class="field-group">
+                <label for="suspect2Reporter">Name of Reporting Person</label>
+                <input id="suspect2Reporter" name="suspect2Reporter" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect2Gender">Gender</label>
+                <select id="suspect2Gender" name="suspect2Gender">
+                  <option value="">-- Select --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="suspect2Height">Height</label>
+                <input id="suspect2Height" name="suspect2Height" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect2Weight">Weight</label>
+                <input id="suspect2Weight" name="suspect2Weight" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect2Complexion">Complexion</label>
+                <input id="suspect2Complexion" name="suspect2Complexion" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect2Clothes">Clothes Description</label>
+                <textarea id="suspect2Clothes" name="suspect2Clothes" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="suspect-block" data-suspect-index="3">
+              <h3>Suspect 3</h3>
+              <div class="field-group">
+                <label for="suspect3Date">Date</label>
+                <input id="suspect3Date" name="suspect3Date" type="date" />
+              </div>
+              <div class="field-group">
+                <label for="suspect3Reporter">Name of Reporting Person</label>
+                <input id="suspect3Reporter" name="suspect3Reporter" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect3Gender">Gender</label>
+                <select id="suspect3Gender" name="suspect3Gender">
+                  <option value="">-- Select --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="suspect3Height">Height</label>
+                <input id="suspect3Height" name="suspect3Height" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect3Weight">Weight</label>
+                <input id="suspect3Weight" name="suspect3Weight" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect3Complexion">Complexion</label>
+                <input id="suspect3Complexion" name="suspect3Complexion" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="suspect3Clothes">Clothes Description</label>
+                <textarea id="suspect3Clothes" name="suspect3Clothes" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="incidentNotes">Detail Notes of What Took Place</label>
+            <textarea id="incidentNotes" name="incidentNotes" rows="5" placeholder="Describe what took place at the time of the incident"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-row">
+              <input id="policeCalled" name="policeCalled" type="checkbox" />
+              <span>Police were called</span>
+            </label>
+          </div>
+
+          <div id="policeDetails" class="subsection hidden">
+            <div class="field-group">
+              <label for="policeCalledAt">Police Called Date/Time</label>
+              <input id="policeCalledAt" name="policeCalledAt" type="datetime-local" />
+            </div>
+            <div class="field-group">
+              <label for="policeArrivedAt">Police Arrived Time</label>
+              <input id="policeArrivedAt" name="policeArrivedAt" type="time" />
+            </div>
+            <div class="field-group">
+              <label for="incidentNumber">Incident Number</label>
+              <input id="incidentNumber" name="incidentNumber" type="text" />
+            </div>
+            <div class="field-group">
+              <label for="contact1">Contact 1</label>
+              <input id="contact1" name="contact1" type="text" />
+            </div>
+            <div class="field-group">
+              <label for="contact2">Contact 2</label>
+              <input id="contact2" name="contact2" type="text" />
+            </div>
+            <div class="field-group">
+              <label for="contact3">Contact 3</label>
+              <input id="contact3" name="contact3" type="text" />
+            </div>
+            <div class="field-group">
+              <label for="policeLeftAt">Time Police Left Site</label>
+              <input id="policeLeftAt" name="policeLeftAt" type="time" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="submitEntryBtn" type="submit" class="primary-btn">Save Entry</button>
+            <button type="button" id="cancelEditBtn" class="secondary-btn hidden">Cancel Edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="table-header">
+          <div>
+            <h2>Incident Log</h2>
+            <p id="entryCount">0 entries</p>
+          </div>
+          <div class="table-actions">
+            <button type="button" id="printReportBtn" class="secondary-btn">Print Report</button>
+            <button type="button" id="exportCsvBtn" class="primary-btn">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input id="searchInput" type="search" placeholder="Search by unit or reason" />
+          <select id="filterReasonSelect">
+            <option value="">All reasons</option>
+          </select>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Unit #</th>
+                <th>Reason</th>
+                <th>Date</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody id="entriesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+      <section class="panel approval-panel print-only">
+        <h2>Approval and Signature</h2>
+        <div class="approval-grid">
+          <div>
+            <label>Prepared By</label>
+            <div class="signature-line"></div>
+          </div>
+          <div>
+            <label>Reviewed By</label>
+            <div class="signature-line"></div>
+          </div>
+          <div>
+            <label>Date</label>
+            <div class="signature-line"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="legal-footer">
+        All rights registered and reserved under copyright &copy; Quantum Veteran Apps 2026
+      </footer>
+    </div>
+
+    <div id="saveLocationModal" class="modal hidden">
+      <div class="modal-overlay" id="modalOverlay"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Save Incident Report</h2>
+          <button type="button" class="modal-close" id="modalCloseBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Choose where to save the incident report:</p>
+          <div class="save-options">
+            <button type="button" class="save-option-btn" id="browseLocationBtn">
+              <span class="option-icon">📁</span>
+              <span class="option-title">Browse Location</span>
+              <span class="option-desc">Choose a folder on your computer</span>
+            </button>
+            <button type="button" class="save-option-btn" id="defaultLocationBtn">
+              <span class="option-icon">💾</span>
+              <span class="option-title">Default Location</span>
+              <span class="option-desc">Save to documents/incident folder</span>
+            </button>
+            <button type="button" class="save-option-btn" id="downloadReportBtn">
+              <span class="option-icon">⬇️</span>
+              <span class="option-title">Download Report</span>
+              <span class="option-desc">Save as downloadable file</span>
+            </button>
+          </div>
+          <p class="modal-note">Note: Your browser may require permission to access your file system.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="secondary-btn" id="modalCancelBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="manifestViewerModal" class="modal hidden">
+      <div class="modal-overlay" id="manifestOverlay"></div>
+      <div class="modal-content manifest-modal-content">
+        <div class="modal-header">
+          <h2 id="manifestTitle">Manifest Report</h2>
+          <button type="button" class="modal-close" id="manifestCloseBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="manifestContent" class="manifest-content"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="manifestOpenBtn" class="primary-btn">Open Report</button>
+          <button type="button" class="secondary-btn" id="manifestCloseBtnFooter">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="deleteIncidentModal" class="modal hidden">
+      <div class="modal-overlay" id="deleteIncidentOverlay"></div>
+      <div class="modal-content delete-incident-modal-content">
+        <div class="modal-header">
+          <h2>Delete Saved Incident Report</h2>
+          <button type="button" class="modal-close" id="deleteIncidentCloseBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p id="deleteIncidentPrompt" class="delete-warning-text"></p>
+          <div class="delete-warning-box">
+            <label class="checkbox-row delete-confirm-check" for="deleteIncidentConfirmCheckbox">
+              <input id="deleteIncidentConfirmCheckbox" type="checkbox" />
+              <span>I understand this will permanently remove the saved incident report files from the administrator side.</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="secondary-btn" id="deleteIncidentCancelBtn">Cancel</button>
+          <button type="button" class="danger-btn" id="deleteIncidentConfirmBtn" disabled>Delete Saved Report</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
